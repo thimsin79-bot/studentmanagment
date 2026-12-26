@@ -1,0 +1,8 @@
+.env
+.env.*
+!.env.example
+dev.log
+build.log
+dev-webpack.log
+data/provinces/
+data/provinces.json
