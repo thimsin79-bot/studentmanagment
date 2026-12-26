@@ -25,7 +25,9 @@
   table.stu-table td { border: none; border-bottom: 1px solid #e5e7eb; padding: 6px 10px; font-size: 13px; }
   table.stu-table tr:nth-child(even) td { background: #f3f4f6; }
   table.stu-table tr:hover td { background: #dcdde0; }
-  table.stu-table td input, table.stu-table td select { width: 100%; border: none; background: transparent; padding: 2px 4px; font: inherit; }
+  table.stu-table td input, table.stu-table td select { width: 100%; min-width: 100px; border: none; background: transparent; padding: 2px 4px; font: inherit; }
+  table.stu-table td select { min-width: 120px; }
+  table.stu-table td input[type=date] { min-width: 150px; }
   table.stu-table td input:focus, table.stu-table td select:focus { outline: 2px solid #12a06b; background: #fff; }
   table.stu-table td input.wide { width: 100%; min-width: 180px; }
   /* ---- text inputs ---- */
