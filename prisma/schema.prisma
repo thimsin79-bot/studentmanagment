@@ -1,0 +1,155 @@
+// Database schema for the school management app.
+// Mirrors the data the app currently keeps in browser localStorage (see lib/schoolApp.js).
+// Dates are stored as "YYYY-MM-DD" text, the same format the app uses.
+
+generator client {
+  provider   = "prisma-client"
+  output     = "../generated/prisma"
+  // Not "output" under lib/: generated files are rebuilt by `prisma generate`
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// One row: school information (the app has a single school)
+model School {
+  id        Int    @id @default(1)
+  name      String @default("")
+  code      String @default("")
+  address   String @default("")
+  year      String @default("")
+  startDate String @default("")
+  endDate   String @default("")
+  @@map("schools")
+}
+
+// Curriculum rules per level (K1, Y1, Y7, Y9, Y10, Y12)
+model Level {
+  id          String  @id
+  name        String
+  subjects    Json    // list of subject names
+  includePart Boolean @default(true)
+  divisor     Float
+  scale       String  @default("ten")   // "ten" (out of 10) or "fifty" (F–A out of 50)
+  sem1        Json    // month numbers in semester 1
+  exam1       String
+  sem2        Json    // month numbers in semester 2
+  exam2       String
+  attBase     Float
+  penP        Float
+  penA        Float
+  classes     SchoolClass[]
+  @@map("levels")
+}
+
+model Teacher {
+  id      String        @id
+  name    String
+  phone   String        @default("")
+  classes SchoolClass[]
+  @@map("teachers")
+}
+
+model SchoolClass {
+  id        String   @id
+  name      String
+  levelId   String
+  level     Level    @relation(fields: [levelId], references: [id])
+  teacherId String?
+  teacher   Teacher? @relation(fields: [teacherId], references: [id], onDelete: SetNull)
+  students  Student[]
+  @@unique([name])
+  @@map("classes")
+}
+
+model Student {
+  id          String      @id
+  code        String?     @unique            // student ID: optional (null when empty), must be unique when set
+  name        String
+  gender      String      @default("F")     // "M" or "F"
+  classId     String?
+  class       SchoolClass? @relation(fields: [classId], references: [id], onDelete: SetNull)
+  dob         String      @default("")
+  father      String      @default("")
+  mother      String      @default("")
+  phone       String      @default("")
+  parentPhone String      @default("")
+  province    String      @default("")
+  district    String      @default("")
+  commune     String      @default("")
+  village     String      @default("")
+  address     String      @default("")       // combined address text
+  joined      String      @default("")
+  status      String      @default("active") // "active" or "left"
+  note        String      @default("")
+  records     MonthlyRecord[]
+  comments    Comment[]
+  @@map("students")
+}
+
+// Monthly scores and attendance for one student in one month
+model MonthlyRecord {
+  id        Int      @id @default(autoincrement())
+  mkey      String   // month key, e.g. "m11"
+  studentId String
+  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  P         Float?   // permitted absence
+  S         Float?   // sick absence (not deducted)
+  A         Float?   // unexcused absence
+  blue      Float?
+  yellow    Float?
+  red       Float?
+  hwDone    Float?
+  hwTotal   Float?
+  praise    Float?
+  punish    Float?
+  subj      Json     // subject scores, in the order of the level's subjects
+  exam      Float?
+  @@unique([mkey, studentId])
+  @@map("monthly_records")
+}
+
+// Free-text comments per student (one per field name)
+model Comment {
+  studentId String
+  student   Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  field     String
+  text      String
+  @@id([studentId, field])
+  @@map("comments")
+}
+
+model Holiday {
+  id   String @id
+  date String @default("")  // "YYYY-MM-DD"
+  type String @default("H") // "H" = holiday, "N" = removed day
+  note String @default("")
+  @@map("holidays")
+}
+
+// Activity log (the app keeps the latest 200 entries)
+model LogEntry {
+  id        Int      @id @default(autoincrement())
+  time      String   // local time text, as shown in the app
+  message   String
+  createdAt DateTime @default(now())
+  @@map("log_entries")
+}
+
+model User {
+  id       String @id
+  username String @unique
+  hash     String // SHA-256 of the password (unsalted, see DEPLOY.md)
+  role     String // "admin", "teacher" or "viewer"
+  @@map("users")
+}
+
+// Snapshot of a past school year, saved when a new year starts
+model Archive {
+  id      String   @id
+  year    String
+  savedAt String
+  data    Json     // students, classes, monthly records and comments of that year
+  @@map("archives")
+}
