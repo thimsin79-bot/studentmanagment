@@ -18,6 +18,13 @@
   table { border-collapse: collapse; width: 100%; background: #fff; }
   th, td { border: 1px solid #e5e7eb; padding: 4px 6px; text-align: left; white-space: nowrap; }
   th { background: #f9fafb; font-weight: 600; font-size: 12px; }
+
+  /* Students table: green header bar, zebra rows, hover highlight */
+  table.stu-table { border: none; }
+  table.stu-table th { background: #12a06b; color: #fff; border: none; font-size: 13px; padding: 9px 10px; }
+  table.stu-table td { border: none; border-bottom: 1px solid #e5e7eb; padding: 6px 10px; font-size: 13px; }
+  table.stu-table tr:nth-child(even) td { background: #f3f4f6; }
+  table.stu-table tr:hover td { background: #dcdde0; }
   /* ---- text inputs ---- */
   input, select, textarea {
     font: inherit; color: #1f2937; background: #fff;
